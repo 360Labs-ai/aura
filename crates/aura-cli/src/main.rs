@@ -5,6 +5,7 @@
 use clap::{Parser, Subcommand};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use yansi::Paint;
 
 #[derive(Parser)]
 #[command(name = "aura")]
@@ -639,28 +640,28 @@ fn export_name(member: &aura_core::ast::AppMember) -> String {
 
 fn print_error_text(err: &aura_core::AuraError, source: &str, file: &str) {
     let severity = match err.severity {
-        aura_core::Severity::Error => "error",
-        aura_core::Severity::Warning => "warning",
-        aura_core::Severity::Info => "info",
+        aura_core::Severity::Error => Paint::red("error"),
+        aura_core::Severity::Warning => Paint::yellow("warning"),
+        aura_core::Severity::Info => Paint::cyan("info"),
     };
 
     eprintln!("  {}[{}]: {}", severity, err.code, err.message);
     if source.is_empty() {
-        eprintln!("    --> {}", file);
+        eprintln!("    --> {}", Paint::cyan(file));
     } else {
         let (line, col) = byte_to_line_col(source, err.span.start);
-        eprintln!("    --> {}:{}:{}", file, line, col);
+        eprintln!("    --> {}:{}:{}", Paint::cyan(file), line, col);
     }
 
     if let Some(ref help) = err.help {
-        eprintln!("    = help: {}", help);
+        eprintln!("    = help: {}", Paint::green(help));
     }
 
     if let Some(ref fix) = err.fix {
         eprintln!(
             "    = fix (confidence {:.0}%): replace with '{}'",
             fix.confidence * 100.0,
-            fix.replacement
+            Paint::new(&fix.replacement).bold()
         );
     }
     eprintln!();
